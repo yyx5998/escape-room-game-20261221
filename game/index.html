@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Moonplatform — The Last Departure</title>
+<style>
+  :root{
+    --ink:#f4ead2; --ink-dim:#cbbd97; --gold:#e8b64c; --gold-soft:#f6d488;
+    --panel:#16232e; --panel-2:#1e303d; --line:#3d5a68; --accent:#7fd4c1;
+    --danger:#e2705a; --shadow:0 18px 50px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:Georgia,"Times New Roman","Songti SC","STSong",serif;
+    background:
+      radial-gradient(1100px 520px at 50% -10%, #274b5c 0%, transparent 60%),
+      radial-gradient(800px 500px at 85% 110%, #3a2c4a 0%, transparent 55%),
+      linear-gradient(180deg,#0b1620,#08111a 70%);
+    display:flex; flex-direction:column; align-items:center;
+    padding:14px 12px 20px;
+  }
+  header{width:min(1120px,100%); display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  h1{margin:0; font-size:clamp(22px,3.4vw,36px); letter-spacing:.04em; font-weight:600;}
+  h1 .sub{display:block; font-size:clamp(12px,1.6vw,15px); color:var(--ink-dim); letter-spacing:.22em; text-transform:uppercase; margin-top:2px;}
+  .hud{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .chip{
+    background:rgba(22,35,46,.85); border:1px solid var(--line); border-radius:999px;
+    padding:6px 14px; font-size:14px; color:var(--ink-dim); white-space:nowrap;
+  }
+  .chip b{color:var(--gold-soft); font-variant-numeric:tabular-nums;}
+  .locks-chip{display:flex; gap:6px; align-items:center;}
+  .lock-dot{
+    width:22px;height:22px;border-radius:50%; display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line); background:#0e1a24; font-size:12px; color:var(--ink-dim);
+  }
+  .lock-dot.open{border-color:var(--gold); color:#20160a; background:linear-gradient(180deg,var(--gold-soft),var(--gold));}
+  main{width:min(1120px,100%); margin-top:12px;}
+  .stage{
+    position:relative; width:100%; aspect-ratio:1200/675; border-radius:18px; overflow:hidden;
+    border:1px solid #48687a; box-shadow:var(--shadow); background:#10222e;
+  }
+  .stage svg.scene{position:absolute; inset:0; width:100%; height:100%; display:block;}
+  .hotspot{
+    position:absolute; border:0; background:transparent; cursor:pointer; padding:0; border-radius:14px;
+    outline:none;
+  }
+  .hotspot::after{
+    content:""; position:absolute; inset:0; border-radius:14px;
+    border:2px solid transparent; transition:border-color .18s, background .18s, box-shadow .18s;
+  }
+  .hotspot:hover::after,.hotspot:focus-visible::after{
+    border-color:rgba(246,212,136,.85); background:rgba(246,212,136,.08);
+    box-shadow:0 0 0 4px rgba(246,212,136,.12), inset 0 0 24px rgba(246,212,136,.10);
+  }
+  .hotspot .tag{
+    position:absolute; left:50%; top:-6px; transform:translate(-50%,-100%);
+    background:rgba(10,20,28,.92); color:var(--gold-soft); border:1px solid var(--line);
+    padding:3px 10px; border-radius:999px; font-size:13px; white-space:nowrap;
+    opacity:0; pointer-events:none; transition:opacity .18s; z-index:5;
+  }
+  .hotspot:hover .tag,.hotspot:focus-visible .tag{opacity:1;}
+  .sparkle{
+    position:absolute; width:9px;height:9px; margin:-4px; border-radius:50%;
+    background:radial-gradient(circle,#fff6d8 0%,rgba(246,212,136,.9) 40%,transparent 72%);
+    pointer-events:none; animation:twinkle 2.6s ease-in-out infinite; z-index:3;
+  }
+  @keyframes twinkle{0%,100%{opacity:.15; transform:scale(.7);}50%{opacity:.95; transform:scale(1.25);}}
+  .below{
+    margin-top:12px; display:grid; grid-template-columns:1fr; gap:10px;
+  }
+  .message{
+    background:linear-gradient(180deg,rgba(30,48,61,.95),rgba(20,34,45,.95));
+    border:1px solid var(--line); border-radius:14px; padding:13px 16px;
+    font-size:clamp(15px,2vw,18px); line-height:1.55; min-height:56px;
+    box-shadow:0 10px 28px rgba(0,0,0,.35);
+  }
+  .message .who{color:var(--accent); font-size:.82em; letter-spacing:.14em; text-transform:uppercase; display:block; margin-bottom:2px;}
+  .bar{
+    display:flex; gap:10px; align-items:stretch; flex-wrap:wrap;
+  }
+  .inventory{
+    flex:1 1 420px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    background:rgba(14,26,36,.9); border:1px solid var(--line); border-radius:14px; padding:9px 12px;
+    min-height:64px;
+  }
+  .inventory .label{color:var(--ink-dim); font-size:13px; letter-spacing:.18em; text-transform:uppercase; margin-right:2px;}
+  .inventory .empty{color:#7e8b93; font-style:italic; font-size:14px;}
+  .item{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    background:linear-gradient(180deg,#2a4152,#1c2f3e); color:var(--ink);
+    border:1px solid #55788c; border-radius:11px; padding:7px 12px 7px 8px;
+    font:inherit; font-size:14px; transition:transform .12s,border-color .12s;
+  }
+  .item:hover{transform:translateY(-1px); border-color:var(--gold);}
+  .item .glyph{
+    width:30px;height:30px;border-radius:8px; display:inline-flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,#ffe9b0,#e8b64c 70%); color:#3a2708; font-size:17px; font-weight:700;
+  }
+  .actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{
+    cursor:pointer; font:inherit; font-size:15px; color:var(--ink);
+    background:linear-gradient(180deg,#2c4658,#1d3242); border:1px solid #55788c;
+    border-radius:12px; padding:10px 18px; transition:transform .12s,border-color .12s,background .12s;
+  }
+  .btn:hover{transform:translateY(-1px); border-color:var(--gold);}
+  .btn.primary{background:linear-gradient(180deg,#f0c35e,#d99a2b); color:#2c1d05; border-color:#f6d488; font-weight:700;}
+  .btn:disabled{opacity:.45; cursor:default; transform:none;}
+  .overlay{
+    position:fixed; inset:0; z-index:50; display:none;
+    align-items:center; justify-content:center; padding:18px;
+    background:rgba(5,12,18,.62); backdrop-filter:blur(2px);
+  }
+  .overlay.show{display:flex;}
+  .card{
+    width:min(560px,100%); max-height:92%; overflow:auto;
+    background:linear-gradient(180deg,#21384a,#152634);
+    border:1px solid #5b7f95; border-radius:18px; box-shadow:var(--shadow);
+    padding:22px 24px 20px; animation:rise .22s ease-out;
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(10px);}to{opacity:1; transform:none;}}
+  .card h2{margin:0 0 6px; font-size:24px; font-weight:600;}
+  .card p{margin:8px 0; line-height:1.65; color:#e9dfc6; font-size:16px;}
+  .card .fine{color:var(--ink-dim); font-size:14px;}
+  .card .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .paper{
+    background:linear-gradient(180deg,#f7ecd2,#ecd9ae); color:#4a3517; border-radius:6px;
+    padding:16px 18px; margin:12px 0; box-shadow:inset 0 0 0 1px #d9c28c, 0 8px 20px rgba(0,0,0,.3);
+    font-size:16px; line-height:1.7;
+  }
+  .paper .big{font-size:30px; letter-spacing:.12em; font-weight:700;}
+  .keypad{display:grid; grid-template-columns:repeat(3,74px); gap:9px; justify-content:center; margin:14px 0 4px;}
+  .key{
+    font:inherit; font-size:22px; padding:13px 0; border-radius:12px; cursor:pointer;
+    background:linear-gradient(180deg,#334f63,#22394a); color:var(--ink); border:1px solid #5b7f95;
+  }
+  .key:hover{border-color:var(--gold);}
+  .code-display{
+    text-align:center; font-size:34px; letter-spacing:.55em; padding:8px 0 2px;
+    color:var(--gold-soft); font-variant-numeric:tabular-nums; text-indent:.55em;
+  }
+  .shake{animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:none;}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+  .dial-row{display:flex; gap:14px; justify-content:center; margin:16px 0 6px;}
+  .wheel{
+    width:96px; padding:12px 0 10px; border-radius:16px; cursor:pointer; font:inherit;
+    background:radial-gradient(circle at 50% 32%,#38566c,#1b2f3f 75%);
+    border:1px solid #6b90a8; color:var(--ink); text-align:center;
+  }
+  .wheel:hover{border-color:var(--gold);}
+  .wheel .sym{font-size:38px; line-height:1.15; color:var(--gold-soft); display:block;}
+  .wheel .name{font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-dim);}
+  .wheel .chev{display:block; color:var(--accent); font-size:13px;}
+  .lock-list{display:grid; gap:10px; margin:14px 0 4px;}
+  .lock-card{
+    display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:14px;
+    background:rgba(10,22,31,.55); border:1px solid var(--line);
+  }
+  .lock-card .icon{
+    width:46px;height:46px;flex:0 0 46px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    background:radial-gradient(circle at 35% 30%,#ffe9b0,#d99a2b 75%); color:#3a2708;
+  }
+  .lock-card.done .icon{background:radial-gradient(circle at 35% 30%,#c9f2e2,#57b894 75%); color:#0d2c20;}
+  .lock-card .grow{flex:1;}
+  .lock-card .grow b{display:block; font-size:17px;}
+  .lock-card .grow span{color:var(--ink-dim); font-size:14px; line-height:1.45; display:block;}
+  .board-rows{margin:10px 0; border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  .board-rows div{display:flex; justify-content:space-between; padding:9px 14px; background:rgba(8,18,26,.6); font-size:16px;}
+  .board-rows div+div{border-top:1px solid rgba(61,90,104,.6);}
+  .board-rows .last{background:rgba(232,182,76,.16); color:var(--gold-soft);}
+  .stars-line{text-align:center; font-size:30px; letter-spacing:.5em; color:var(--gold-soft); margin:12px 0 2px; text-indent:.5em;}
+  footer{width:min(1120px,100%); margin-top:12px; color:#71828c; font-size:13px; text-align:center; line-height:1.6;}
+  .ending-art{text-align:center; font-size:52px; margin:6px 0 2px;}
+  @media (max-width:640px){
+    body{padding:10px 8px 16px;}
+    .stage{border-radius:12px;}
+    .bar{flex-direction:column;}
+    .actions{display:grid; grid-template-columns:1fr 1fr 1fr;}
+    .actions .btn{padding:13px 6px; font-size:15px;}
+    .inventory{min-height:58px; flex:none;}
+    .card{padding:18px 16px 16px;}
+    .wheel{width:84px;}
+    .keypad{grid-template-columns:repeat(3,68px);}
+    .hotspot .tag{display:none;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="game-title">Moonplatform</span><span class="sub" id="game-subtitle">The Last Departure · an escape room</span></h1>
+  <div class="hud">
+    <span class="chip locks-chip"><span id="locks-label">Door locks</span>
+      <span class="lock-dot" id="dot-chain" title="Chain">∞</span>
+      <span class="lock-dot" id="dot-dial" title="Star dial">✦</span>
+      <span class="lock-dot" id="dot-key" title="Brass key">钥</span>
+    </span>
+    <span class="chip"><span id="time-label">Time</span> <b id="timer">00:00</b></span>
+    <span class="chip"><span id="hints-label">Hints</span> <b id="hint-count">0</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <svg class="scene" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2b4a5a"/><stop offset=".55" stop-color="#1e3a4a"/><stop offset="1" stop-color="#17303f"/>
+        </linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5a4030"/><stop offset="1" stop-color="#3a281c"/>
+        </linearGradient>
+        <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0d1e3d"/><stop offset=".7" stop-color="#1c3a5e"/><stop offset="1" stop-color="#2c5878"/>
+        </linearGradient>
+        <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffe9b0" stop-opacity=".85"/>
+          <stop offset=".45" stop-color="#f6c96a" stop-opacity=".32"/>
+          <stop offset="1" stop-color="#f6c96a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#fdf6d8" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#fdf6d8" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7a5638"/><stop offset="1" stop-color="#543a24"/>
+        </linearGradient>
+        <linearGradient id="doorWood" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5d4430"/><stop offset=".5" stop-color="#75563c"/><stop offset="1" stop-color="#4e3826"/>
+        </linearGradient>
+        <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f6d488"/><stop offset="1" stop-color="#c98f2e"/>
+        </linearGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4a6474"/><stop offset="1" stop-color="#2c424f"/>
+        </linearGradient>
+      </defs>
+
+      <!-- wall and floor -->
+      <rect x="0" y="0" width="1200" height="520" fill="url(#wall)"/>
+      <rect x="0" y="452" width="1200" height="68" fill="#14303c"/>
+      <rect x="0" y="446" width="1200" height="8" fill="#0f2833"/>
+      <g stroke="#2c4f61" stroke-width="2" opacity=".55">
+        <path d="M0 120H1200M0 240H1200M0 360H1200"/>
+      </g>
+      <polygon points="0,520 1200,520 1200,675 0,675" fill="url(#floor)"/>
+      <g stroke="#2e1f14" stroke-width="3" opacity=".7">
+        <path d="M60 675L300 520M280 675L450 520M520 675L600 520M760 675L750 520M1000 675L900 520M1200 660L1050 520"/>
+        <path d="M0 562H1200M0 612H1200"/>
+      </g>
+      <!-- rug -->
+      <ellipse cx="600" cy="628" rx="330" ry="42" fill="#6e2f3a"/>
+      <ellipse cx="600" cy="628" rx="292" ry="34" fill="none" stroke="#c98f2e" stroke-width="3" opacity=".75"/>
+      <ellipse cx="600" cy="628" rx="240" ry="25" fill="none" stroke="#e8b64c" stroke-width="2" opacity=".5"/>
+
+      <!-- arched window with moon and a distant train -->
+      <g>
+        <path d="M52 392V190a104 104 0 0 1 208 0v202Z" fill="url(#night)" stroke="#0f2833" stroke-width="10"/>
+        <circle cx="212" cy="150" r="58" fill="url(#moonGlow)"/>
+        <circle cx="212" cy="150" r="27" fill="#fdf6d8"/>
+        <circle cx="201" cy="141" r="24" fill="#16294a" opacity=".92"/>
+        <g fill="#fdf6d8">
+          <circle cx="92" cy="130" r="2.4"/><circle cx="130" cy="96" r="1.8"/><circle cx="84" cy="196" r="2"/>
+          <circle cx="150" cy="170" r="1.6"/><circle cx="238" cy="212" r="2"/><circle cx="110" cy="248" r="1.7"/>
+          <circle cx="196" cy="262" r="1.5"/><circle cx="70" cy="300" r="1.8"/>
+        </g>
+        <path d="M52 348q70-34 128-10t80-4v58H52Z" fill="#12283c"/>
+        <g>
+          <rect x="78" y="322" width="150" height="20" rx="6" fill="#0b1a28"/>
+          <g fill="#ffd98a">
+            <rect x="88" y="327" width="14" height="9" rx="2"/><rect x="110" y="327" width="14" height="9" rx="2"/>
+            <rect x="132" y="327" width="14" height="9" rx="2"/><rect x="154" y="327" width="14" height="9" rx="2"/>
+            <rect x="176" y="327" width="14" height="9" rx="2"/><rect x="198" y="327" width="14" height="9" rx="2"/>
+          </g>
+          <circle cx="96" cy="346" r="5" fill="#0b1a28"/><circle cx="140" cy="346" r="5" fill="#0b1a28"/><circle cx="196" cy="346" r="5" fill="#0b1a28"/>
+        </g>
+        <path d="M156 92v300M52 238h208" stroke="#0f2833" stroke-width="8"/>
+        <path d="M52 392V190a104 104 0 0 1 208 0v202" fill="none" stroke="#c98f2e" stroke-width="3" opacity=".8"/>
+        <path d="M40 120q26 130 8 272l34 0q-14-150-6-262Z" fill="#7a2f3d"/>
+        <path d="M272 120q-26 130-8 272l-34 0q14-150 6-262Z" fill="#7a2f3d"/>
+        <rect x="40" y="392" width="232" height="14" rx="4" fill="url(#wood)"/>
+      </g>
+
+      <!-- station clock, stopped -->
+      <g id="clock-art">
+        <circle cx="378" cy="128" r="70" fill="#10222e"/>
+        <circle cx="378" cy="128" r="62" fill="#f4ead2"/>
+        <circle cx="378" cy="128" r="62" fill="none" stroke="url(#brass)" stroke-width="7"/>
+        <g stroke="#4a3517" stroke-width="3" stroke-linecap="round">
+          <path d="M378 74v10M378 172v10M324 128h10M422 128h10"/>
+          <path d="M351 81l5 9M405 81l-5 9M351 175l5-9M405 175l-5-9" stroke-width="2"/>
+        </g>
+        <g id="clock-hands" stroke="#2c1d05" stroke-linecap="round">
+          <path d="M378 128L356 96" stroke-width="7"/>
+          <path d="M378 128L408 158" stroke-width="5"/>
+        </g>
+        <circle cx="378" cy="128" r="6" fill="#c98f2e"/>
+        <rect x="366" y="196" width="24" height="34" rx="5" fill="url(#wood)"/>
+        <circle cx="378" cy="238" r="11" fill="url(#brass)"/>
+      </g>
+
+      <!-- departure board -->
+      <g>
+        <rect x="472" y="52" width="300" height="150" rx="10" fill="#0c1c26" stroke="#c98f2e" stroke-width="3"/>
+        <text x="622" y="84" text-anchor="middle" font-size="21" letter-spacing="6" fill="#f6d488" font-family="Georgia,serif" id="board-title">DEPARTURES</text>
+        <g font-size="19" font-family="Georgia,serif" fill="#cfe3dd">
+          <text x="498" y="116">21:05</text><text x="580" y="116" id="board-1">Fog Harbour</text>
+          <text x="498" y="146">22:18</text><text x="580" y="146" id="board-2">Starfield</text>
+        </g>
+        <g font-size="20" font-family="Georgia,serif" fill="#ffd98a">
+          <text x="498" y="178">23:47</text><text x="580" y="178" id="board-3">Moonplatform</text>
+        </g>
+        <ellipse cx="530" cy="170" rx="52" ry="17" fill="none" stroke="#e2705a" stroke-width="3.5" transform="rotate(-3 530 170)"/>
+      </g>
+
+      <!-- constellation painting -->
+      <g>
+        <rect x="796" y="64" width="140" height="150" rx="6" fill="#10283e" stroke="url(#brass)" stroke-width="6"/>
+        <g stroke="#7fd4c1" stroke-width="1.6" opacity=".85">
+          <path d="M824 108l16-18 14 20-18 8Z" fill="none"/>
+          <path d="M884 150q22-16 38 2q-16 14-38-2Z" fill="none"/>
+          <path d="M830 178l20-14 6 20-20 6Z" fill="none"/>
+        </g>
+        <g fill="#fdf6d8">
+          <circle cx="824" cy="108" r="3"/><circle cx="840" cy="90" r="3.4"/><circle cx="854" cy="110" r="3"/><circle cx="836" cy="118" r="2.6"/>
+          <circle cx="884" cy="150" r="3"/><circle cx="906" cy="140" r="3.4"/><circle cx="922" cy="152" r="3"/>
+          <circle cx="830" cy="178" r="3"/><circle cx="850" cy="164" r="3.4"/><circle cx="856" cy="184" r="3"/><circle cx="836" cy="190" r="2.6"/>
+          <circle cx="812" cy="84" r="1.8"/><circle cx="920" cy="92" r="1.8"/><circle cx="812" cy="196" r="1.8"/>
+        </g>
+        <text x="866" y="236" text-anchor="middle" font-size="15" fill="#cbbd97" font-family="Georgia,serif" id="painting-caption">Three travellers</text>
+      </g>
+
+      <!-- the locked door with three locks -->
+      <g id="door-art">
+        <path d="M966 566V150a92 92 0 0 1 184 0v416Z" fill="url(#doorWood)" stroke="#2e1f14" stroke-width="8"/>
+        <path d="M990 540V168a68 68 0 0 1 136 0v372" fill="none" stroke="#3a281c" stroke-width="5"/>
+        <path d="M1058 84v482M990 300h136M990 430h136" stroke="#3a281c" stroke-width="4" opacity=".8"/>
+        <rect x="1006" y="110" width="104" height="120" rx="50" fill="#1c3a5e" stroke="#2e1f14" stroke-width="5"/>
+        <circle cx="1086" cy="150" r="15" fill="#fdf6d8"/>
+        <circle cx="1080" cy="145" r="13" fill="#1c3a5e"/>
+        <g fill="#fdf6d8"><circle cx="1030" cy="140" r="2"/><circle cx="1052" cy="182" r="1.8"/><circle cx="1096" cy="196" r="2"/></g>
+        <rect x="966" y="560" width="184" height="7" fill="#ffd98a" opacity=".85"/>
+        <g id="door-chain">
+          <path d="M972 330q86 34 172 0" fill="none" stroke="#9fb4c0" stroke-width="7" stroke-dasharray="13 7"/>
+          <rect x="1040" y="338" width="36" height="42" rx="7" fill="url(#brass)" stroke="#7a5514" stroke-width="2"/>
+          <circle cx="1058" cy="356" r="6" fill="#4a3517"/><path d="M1058 356v11" stroke="#4a3517" stroke-width="5"/>
+        </g>
+        <g id="door-dial">
+          <circle cx="1058" cy="452" r="34" fill="url(#steel)" stroke="url(#brass)" stroke-width="4"/>
+          <text x="1058" y="466" text-anchor="middle" font-size="30" fill="#f6d488">✦</text>
+        </g>
+        <g id="door-keyhole">
+          <circle cx="1116" cy="452" r="17" fill="url(#brass)" stroke="#7a5514" stroke-width="2"/>
+          <circle cx="1116" cy="447" r="5" fill="#2c1d05"/><path d="M1116 447v13" stroke="#2c1d05" stroke-width="6"/>
+        </g>
+        <circle cx="1002" cy="452" r="9" fill="url(#brass)"/>
+      </g>
+
+      <!-- bookshelf -->
+      <g>
+        <rect x="44" y="414" width="196" height="196" rx="6" fill="url(#wood)" stroke="#2e1f14" stroke-width="4"/>
+        <rect x="58" y="428" width="168" height="80" fill="#241812"/>
+        <rect x="58" y="520" width="168" height="76" fill="#241812"/>
+        <g>
+          <rect x="66" y="442" width="17" height="66" fill="#7a2f3d"/><rect x="85" y="436" width="15" height="72" fill="#2c5878"/>
+          <rect x="102" y="446" width="18" height="62" fill="#c98f2e"/><rect x="122" y="438" width="14" height="70" fill="#3f6e5a"/>
+          <rect x="138" y="444" width="17" height="64" fill="#5a4470"/><rect x="157" y="440" width="15" height="68" fill="#a85a32"/>
+          <rect x="174" y="448" width="16" height="60" fill="#33526b" transform="rotate(7 182 508)"/>
+          <rect x="196" y="442" width="15" height="66" fill="#7fd4c1" opacity=".9"/>
+        </g>
+        <g>
+          <rect x="66" y="534" width="16" height="62" fill="#33526b"/><rect x="84" y="528" width="18" height="68" fill="#8a6a2a"/>
+          <rect x="104" y="538" width="14" height="58" fill="#6e2f3a"/><rect x="120" y="530" width="17" height="66" fill="#2c5878"/>
+          <rect x="140" y="552" width="52" height="13" fill="#5a4470"/><rect x="146" y="537" width="42" height="13" fill="#a85a32"/>
+          <circle cx="212" cy="562" r="17" fill="#1c3a5e" stroke="#c98f2e" stroke-width="2"/>
+          <path d="M198 556q14-10 28 0M198 568q14 10 28 0" stroke="#7fd4c1" fill="none" stroke-width="2"/>
+        </g>
+      </g>
+
+      <!-- ticket machine -->
+      <g id="machine-art">
+        <rect x="266" y="338" width="92" height="272" rx="14" fill="url(#steel)" stroke="#16262f" stroke-width="4"/>
+        <rect x="280" y="356" width="64" height="52" rx="7" fill="#0c1c26"/>
+        <text x="312" y="390" text-anchor="middle" font-size="25" fill="#ffd98a">23:47</text>
+        <circle cx="312" cy="438" r="17" fill="#0c1c26" stroke="url(#brass)" stroke-width="3"/>
+        <rect x="308" y="426" width="8" height="24" rx="4" fill="#f6d488"/>
+        <rect x="282" y="474" width="60" height="12" rx="6" fill="#0c1c26"/>
+        <rect x="288" y="500" width="48" height="62" rx="4" fill="#f7ecd2" id="machine-ticket" opacity="0"/>
+        <text x="312" y="596" text-anchor="middle" font-size="14" fill="#cfe3dd" id="machine-label">TICKETS</text>
+      </g>
+
+      <!-- desk with lamp, note and drawer -->
+      <g>
+        <ellipse cx="452" cy="420" rx="150" ry="120" fill="url(#lampGlow)" id="lamp-glow"/>
+        <rect x="392" y="486" width="316" height="22" rx="6" fill="url(#wood)" stroke="#2e1f14" stroke-width="3"/>
+        <rect x="406" y="508" width="288" height="102" fill="#4e3826"/>
+        <rect x="424" y="522" width="252" height="72" rx="8" fill="#5d4430" stroke="#2e1f14" stroke-width="3"/>
+        <circle cx="550" cy="558" r="13" fill="url(#brass)"/>
+        <text x="550" y="566" text-anchor="middle" font-size="17" fill="#4a3517">☾</text>
+        <g id="lamp-art">
+          <path d="M452 486v-58" stroke="#2c424f" stroke-width="8"/>
+          <path d="M416 428h72l-14-38h-44Z" fill="#2f6e5a" stroke="#1d4638" stroke-width="3"/>
+          <circle cx="452" cy="430" r="9" fill="#ffe9b0"/>
+          <ellipse cx="452" cy="488" rx="30" ry="7" fill="#2c424f"/>
+        </g>
+        <g transform="rotate(-5 610 468)">
+          <rect x="566" y="442" width="92" height="58" rx="3" fill="#f7ecd2"/>
+          <path d="M578 460h68M578 474h52M578 488h60" stroke="#a98c5a" stroke-width="3"/>
+        </g>
+        <g>
+          <rect x="664" y="452" width="30" height="34" rx="5" fill="#7a2f3d"/>
+          <path d="M694 460q18 6 0 20" fill="none" stroke="#7a2f3d" stroke-width="6"/>
+          <path d="M672 442q5-9 0-16M684 442q5-9 0-16" stroke="#cfe3dd" stroke-width="3" fill="none" opacity=".8"/>
+        </g>
+        <rect x="500" y="466" width="46" height="20" rx="3" fill="#33526b" transform="rotate(4 523 476)"/>
+      </g>
+
+      <!-- plant with something glinting in the soil -->
+      <g id="plant-art">
+        <path d="M752 560q-44-58-58-118M752 560q-6-76 16-128M752 560q40-52 66-84M752 560q-52-30-84-34M752 560q54-22 84-18"
+              stroke="#2f6e5a" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <g fill="#3f8a6a">
+          <ellipse cx="690" cy="438" rx="24" ry="11" transform="rotate(-38 690 438)"/>
+          <ellipse cx="770" cy="426" rx="26" ry="12" transform="rotate(-70 770 426)"/>
+          <ellipse cx="822" cy="470" rx="24" ry="11" transform="rotate(-30 822 470)"/>
+          <ellipse cx="664" cy="520" rx="24" ry="11" transform="rotate(-14 664 520)"/>
+          <ellipse cx="840" cy="538" rx="24" ry="11" transform="rotate(12 840 538)"/>
+        </g>
+        <path d="M706 560h92l-12 58h-68Z" fill="#a85a32" stroke="#6e3a1e" stroke-width="3"/>
+        <rect x="700" y="548" width="104" height="16" rx="5" fill="#c06a3a"/>
+        <circle cx="736" cy="552" r="7" fill="url(#brass)" id="coin-glint"/>
+      </g>
+
+      <!-- safe with keypad -->
+      <g id="safe-art">
+        <rect x="842" y="430" width="104" height="180" rx="12" fill="url(#steel)" stroke="#16262f" stroke-width="5"/>
+        <rect x="856" y="446" width="76" height="148" rx="9" fill="#22394a" stroke="#55788c" stroke-width="2"/>
+        <g fill="#0c1c26">
+          <rect x="866" y="458" width="16" height="16" rx="4"/><rect x="886" y="458" width="16" height="16" rx="4"/><rect x="906" y="458" width="16" height="16" rx="4"/>
+          <rect x="866" y="480" width="16" height="16" rx="4"/><rect x="886" y="480" width="16" height="16" rx="4"/><rect x="906" y="480" width="16" height="16" rx="4"/>
+          <rect x="866" y="502" width="16" height="16" rx="4"/><rect x="886" y="502" width="16" height="16" rx="4"/><rect x="906" y="502" width="16" height="16" rx="4"/>
+        </g>
+        <circle cx="894" cy="552" r="21" fill="none" stroke="url(#brass)" stroke-width="6"/>
+        <path d="M894 531v42M873 552h42" stroke="#c98f2e" stroke-width="5"/>
+        <text x="894" y="632" text-anchor="middle" font-size="14" fill="#cbbd97" id="safe-label">SAFE</text>
+      </g>
+
+      <!-- sleeping cat on a cushion -->
+      <g id="cat-art">
+        <ellipse cx="612" cy="640" rx="86" ry="20" fill="#33526b"/>
+        <ellipse cx="612" cy="634" rx="86" ry="20" fill="#3f6480"/>
+        <g id="cat-body">
+          <ellipse cx="600" cy="618" rx="56" ry="24" fill="#d98e4a"/>
+          <circle cx="652" cy="606" r="23" fill="#e09a55"/>
+          <path d="M636 590l-4-16 16 9ZM664 588l6-15 11 13Z" fill="#e09a55"/>
+          <path d="M640 606q6 5 12 0M658 606q6 5 12 0" stroke="#7a4a1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M652 614q4 4 8 0" stroke="#7a4a1e" stroke-width="2.5" fill="none"/>
+          <path d="M548 622q-34 4-40-22" stroke="#d98e4a" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M576 598v34M600 594v40M624 598v32" stroke="#b96f2e" stroke-width="6" opacity=".65"/>
+          <text x="688" y="578" font-size="22" fill="#cfe3dd" opacity=".85" id="cat-zzz">z z</text>
+        </g>
+      </g>
+
+      <!-- umbrella stand by the door -->
+      <g>
+        <path d="M928 610l8-96h10l8 96Z" fill="#2c424f"/>
+        <path d="M941 514q-4-64 22-96" stroke="#7a2f3d" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M941 514q-16-52-40-72" stroke="#33526b" stroke-width="8" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div id="hotspots"></div>
+    <div class="overlay" id="overlay"><div class="card" id="card"></div></div>
+  </div>
+
+  <div class="below">
+    <div class="message" id="message" aria-live="polite"></div>
+    <div class="bar">
+      <div class="inventory" id="inventory"></div>
+      <div class="actions">
+        <button class="btn primary" id="hint-btn" type="button">Hint</button>
+        <button class="btn" id="sound-btn" type="button">Sound on</button>
+        <button class="btn" id="restart-btn" type="button">Restart</button>
+      </div>
+    </div>
+  </div>
+</main>
+<footer id="footer-note">Click the room to explore. Everything you need is in plain sight — almost.</footer>
+
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const lang = params.get("lang") || ((navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en");
+const zh = lang === "zh";
+const t = (z, e) => (zh ? z : e);
+document.documentElement.lang = zh ? "zh-CN" : "en";
+document.title = t("月台钟楼 · 最后一班车", "Moonplatform — The Last Departure");
+
+const $ = (id) => document.getElementById(id);
+const state = {
+  coin:false, ticket:false, safeOpen:false, moonKey:false, drawerOpen:false,
+  crank:false, letter:false, clockWound:false, brassKey:false,
+  chainOpen:false, dialOpen:false, keyOpen:false, escaped:false,
+  lampOn:true, catMoved:false, hints:0, hintStage:0, seconds:0, started:false,
+  dial:[3,4,5], code:"", sound:true,
+};
+const SYMBOLS = [
+  { glyph:"鹿", zh:"鹿", en:"Deer" }, { glyph:"鲸", zh:"鲸", en:"Whale" },
+  { glyph:"鸢", zh:"鸢", en:"Kite" }, { glyph:"☾", zh:"月", en:"Moon" },
+  { glyph:"✦", zh:"星", en:"Star" }, { glyph:"塔", zh:"塔", en:"Tower" },
+];
+const ITEMS = {
+  coin:     { glyph:"◎", zh:"旧硬币", en:"Old coin" },
+  ticket:   { glyph:"票", zh:"末班车票", en:"Last-train ticket" },
+  moonKey:  { glyph:"☾", zh:"月亮钥匙", en:"Moon key" },
+  crank:    { glyph:"✥", zh:"星形摇柄", en:"Star crank" },
+  letter:   { glyph:"✉", zh:"站长来信", en:"Stationmaster's letter" },
+  brassKey: { glyph:"钥", zh:"黄铜钥匙", en:"Brass key" },
+};
+
+/* ---------- sound: tiny procedural chimes, no audio files ---------- */
+let audioCtx = null;
+function tone(freq, dur, type, gain, when) {
+  if (!state.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime + (when || 0);
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = type || "sine"; osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.08, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  } catch (err) { /* sound is decoration; never break the game */ }
+}
+const sClick = () => tone(620, 0.07, "triangle", 0.05);
+const sPick  = () => { tone(880, 0.12, "sine", 0.07); tone(1318, 0.16, "sine", 0.06, 0.08); };
+const sLock  = () => { tone(392, 0.14, "square", 0.035); tone(587, 0.2, "triangle", 0.07, 0.1); tone(880, 0.28, "sine", 0.07, 0.2); };
+const sBad   = () => tone(196, 0.22, "sawtooth", 0.035);
+const sChime = () => [659, 784, 988, 1318].forEach((f, i) => tone(f, 0.5, "sine", 0.07, i * 0.22));
+
+/* ---------- narration, inventory, hud ---------- */
+function say(z, e) {
+  $("message").innerHTML = "<span class='who'>" + t("候车室", "The waiting room") + "</span>" + t(z, e);
+}
+function inventoryKeys() {
+  const keys = [];
+  if (state.coin) keys.push("coin");
+  if (state.ticket) keys.push("ticket");
+  if (state.moonKey) keys.push("moonKey");
+  if (state.crank) keys.push("crank");
+  if (state.letter) keys.push("letter");
+  if (state.brassKey) keys.push("brassKey");
+  return keys;
+}
+function renderInventory() {
+  const box = $("inventory");
+  const keys = inventoryKeys();
+  let html = "<span class='label'>" + t("随身物品", "Inventory") + "</span>";
+  if (!keys.length) html += "<span class='empty'>" + t("口袋空空的。", "Your pockets are empty.") + "</span>";
+  for (const k of keys) {
+    html += "<button type='button' class='item' data-item='" + k + "'><span class='glyph'>" +
+      ITEMS[k].glyph + "</span>" + t(ITEMS[k].zh, ITEMS[k].en) + "</button>";
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-item]").forEach((el) =>
+    el.addEventListener("click", () => inspectItem(el.getAttribute("data-item"))));
+}
+function renderHud() {
+  $("dot-chain").classList.toggle("open", state.chainOpen);
+  $("dot-dial").classList.toggle("open", state.dialOpen);
+  $("dot-key").classList.toggle("open", state.keyOpen);
+  $("hint-count").textContent = String(state.hints);
+  const m = String(Math.floor(state.seconds / 60)).padStart(2, "0");
+  const s = String(state.seconds % 60).padStart(2, "0");
+  $("timer").textContent = m + ":" + s;
+}
+setInterval(() => {
+  if (state.started && !state.escaped) { state.seconds += 1; renderHud(); }
+}, 1000);
+
+/* ---------- panels ---------- */
+function openCard(html) {
+  $("card").innerHTML = html;
+  $("overlay").classList.add("show");
+  const first = $("card").querySelector("button");
+  if (first) first.focus();
+}
+function closeCard() { $("overlay").classList.remove("show"); state.code = ""; }
+$("overlay").addEventListener("click", (ev) => { if (ev.target === $("overlay")) closeCard(); });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") closeCard();
+  if ((ev.key === "h" || ev.key === "H") && !$("overlay").classList.contains("show")) giveHint();
+  if ((ev.key === "m" || ev.key === "M")) toggleSound();
+  if (/^[0-9]$/.test(ev.key) && $("code-display")) pressKey(ev.key);
+});
+function closeRow(labelZ, labelE) {
+  return "<div class='row'><button type='button' class='btn primary' onclick='closeCard()'>" +
+    t(labelZ || "知道了", labelE || "Got it") + "</button></div>";
+}
+/* ---------- inspecting things in the room ---------- */
+function inspectItem(key) {
+  sClick();
+  if (key === "ticket") return showTicket();
+  if (key === "letter") return showLetter();
+  const lines = {
+    coin: ["一枚磨得发亮的旧硬币，边缘刻着小小的月亮。", "A worn old coin, a tiny moon stamped on its edge."],
+    moonKey: ["钥匙柄是一弯月亮。抽屉和门上的链锁，好像都认它。", "Its bow is a crescent moon. It looks made for the desk drawer — and the chain on the door."],
+    crank: ["星形的摇柄，钟楼的老钟正缺这个。", "A star-shaped crank. The old station clock is missing exactly this."],
+    brassKey: ["沉甸甸的黄铜钥匙，上面刻着「月台」。", "A heavy brass key, engraved with the word MOONPLATFORM."],
+  };
+  say(lines[key][0], lines[key][1]);
+}
+function showTicket() {
+  openCard(
+    "<h2>" + t("末班车票", "Last-train ticket") + "</h2>" +
+    "<div class='paper'><div class='big'>23:47</div>" +
+    t("月台站 → 星野 &nbsp;·&nbsp; 单程 &nbsp;·&nbsp; 不退不换", "Moonplatform → Starfield &nbsp;·&nbsp; one way &nbsp;·&nbsp; no refunds") +
+    "<br><span style='color:#8a6a2a'>" + t("票背印着一行小字：「保险箱只认末班车的时间。」",
+      "Printed on the back, in small type: “The safe only trusts the last train's time.”") + "</span></div>" +
+    closeRow("收好车票", "Pocket the ticket"));
+}
+function showLetter() {
+  openCard(
+    "<h2>" + t("站长来信", "The stationmaster's letter") + "</h2>" +
+    "<div class='paper'>" +
+    t("「门上的星盘，按画里三位旅人亮起的顺序转：<b>先鹿，再鲸，后鸢</b>。<br>" +
+      "链锁认月亮钥匙，主锁认黄铜钥匙。黄铜钥匙嘛……我放在全站最暖和的地方了。」",
+      "“Turn the door's star dial in the order the three travellers light up in the painting: <b>deer first, then whale, then kite</b>.<br>" +
+      "The chain trusts the moon key; the main lock trusts the brass key. As for the brass key… I left it in the warmest spot in the station.”") +
+    "</div>" + closeRow("收好信", "Pocket the letter"));
+}
+function showNote() {
+  openCard(
+    "<h2>" + t("桌上的便签", "Note on the desk") + "</h2>" +
+    "<div class='paper'>" +
+    t("「末班车 <b>23:47</b> 开。钟停了，猫睡了，门锁了三道。<br>别慌——线索都在明面上，只是要按顺序来。」",
+      "“The last train leaves at <b>23:47</b>. The clock has stopped, the cat is asleep, and the door has three locks.<br>Don't panic — every clue is in plain sight. They just want to be found in order.”") +
+    "</div>" + closeRow());
+}
+function showBoard() {
+  openCard(
+    "<h2>" + t("出发牌", "Departure board") + "</h2>" +
+    "<div class='board-rows'>" +
+    "<div><span>21:05</span><span>" + t("雾港", "Fog Harbour") + "</span></div>" +
+    "<div><span>22:18</span><span>" + t("星野", "Starfield") + "</span></div>" +
+    "<div class='last'><span>23:47</span><span>" + t("月台 · 末班车", "Moonplatform · last train") + "</span></div>" +
+    "</div><p class='fine'>" +
+    t("23:47 被红笔圈了起来，圈了好几遍。", "Someone has circled 23:47 in red, several times over.") +
+    "</p>" + closeRow());
+}
+function showPainting() {
+  openCard(
+    "<h2>" + t("《三位旅人》", "“Three Travellers”") + "</h2>" +
+    "<div class='stars-line'>鹿 鲸 鸢</div>" +
+    "<p>" + t("画里三组星星连成鹿、鲸和鸢，从左到右一字排开。画框下刻着小字：「旅人亮起的顺序，就是回家的顺序。」",
+      "Three groups of stars form a deer, a whale and a kite, left to right. Carved under the frame: “The order the travellers light up is the order of going home.”") +
+    "</p>" + closeRow());
+}
+function showShelf() {
+  openCard(
+    "<h2>" + t("书架", "Bookshelf") + "</h2>" +
+    "<p>" + t("《雾港列车时刻表》《星野地理》《如何与猫谈判》……还有一本薄薄的《月台站守则》，第一页只有一句：",
+      "“Fog Harbour Timetables”, “Starfield Geography”, “Negotiating With Cats”… and a slim “Moonplatform Rulebook” whose first page holds one line:") +
+    "</p><div class='paper'>" +
+    t("「硬币在土里，车票在机器里，月亮在保险箱里，星星在抽屉里，钥匙在猫身下。」",
+      "“The coin is in the soil, the ticket in the machine, the moon in the safe, the star in the drawer, the key under the cat.”") +
+    "</div>" + closeRow("合上书", "Close the book"));
+}
+function showWindow() {
+  say("窗外月亮正圆，远处一列火车亮着灯慢慢开过。末班车还没来——你还有时间。",
+      "A round moon, and far away a lit train sliding past. The last train has not come yet — you still have time.");
+  sClick();
+}
+function toggleLamp() {
+  state.lampOn = !state.lampOn;
+  $("lamp-glow").setAttribute("opacity", state.lampOn ? "1" : "0.08");
+  sClick();
+  say(state.lampOn ? "台灯亮起来，桌面暖洋洋的。" : "台灯灭了。月光里，出发牌上的红圈反而更显眼了。",
+      state.lampOn ? "The lamp glows; the desk feels warm." : "Lamp off. In the moonlight, the red circle on the board stands out even more.");
+}
+function clickPlant() {
+  if (!state.coin && !state.ticket) {
+    state.coin = true;
+    $("coin-glint").setAttribute("opacity", "0");
+    sPick(); renderInventory();
+    say("花盆的土里埋着一枚旧硬币，擦一擦，边缘刻着小小的月亮。收好了。",
+        "Buried in the plant pot: an old coin with a tiny moon on its edge. Pocketed.");
+  } else {
+    say("绿植长得很好。土里已经没有别的东西了。", "A healthy plant. Nothing else is buried in its soil.");
+    sClick();
+  }
+}
+function clickMachine() {
+  if (state.ticket) {
+    say("售票机安安静静，屏幕上还是 23:47。", "The ticket machine sits quiet, still showing 23:47.");
+    return sClick();
+  }
+  if (!state.coin) {
+    say("售票机需要一枚硬币。投币口旁边贴着一张小纸条：「硬币在土里。」",
+        "The machine wants a coin. A sticker by the slot reads: “The coin is in the soil.”");
+    return sBad();
+  }
+  state.coin = false; state.ticket = true;
+  $("machine-ticket").setAttribute("opacity", "1");
+  sPick(); renderInventory();
+  say("硬币叮当落下，机器吐出一张车票：23:47，末班车。票背还有一行小字，点车票看看。",
+      "The coin clinks down and the machine prints a ticket: 23:47, the last train. There is small print on the back — tap the ticket to read it.");
+}
+function clickDrawer() {
+  if (state.drawerOpen) {
+    say("抽屉开着，里面只剩一层薄灰和淡淡的木头香。", "The drawer stands open: a film of dust and the smell of old wood.");
+    return sClick();
+  }
+  if (!state.moonKey) {
+    say("抽屉锁着，锁孔是月亮形状的。得先找到月亮钥匙——《月台站守则》说，月亮在保险箱里。",
+        "The drawer is locked with a crescent-shaped keyhole. You need the moon key first — the rulebook says the moon is in the safe.");
+    return sBad();
+  }
+  state.drawerOpen = true; state.crank = true; state.letter = true;
+  sLock(); renderInventory();
+  say("月亮钥匙转开抽屉：里面是一把星形摇柄，和一封站长的信。都收好了，信值得一看。",
+      "The moon key turns. Inside: a star-shaped crank and a letter from the stationmaster. Both pocketed — the letter is worth reading.");
+}
+function clickClock() {
+  if (state.clockWound) {
+    say("老钟滴答滴答走着，指针正朝着 23:47 赶。", "The old clock ticks happily, its hands hurrying toward 23:47.");
+    return sClick();
+  }
+  if (!state.crank) {
+    say("老钟停在 11:34，侧面有个星形的孔——缺一把摇柄。星星在抽屉里，守则上写着呢。",
+        "The clock stopped at 11:34. A star-shaped hole in its side wants a crank — the rulebook says the star is in the drawer.");
+    return sBad();
+  }
+  state.clockWound = true;
+  $("clock-hands").innerHTML =
+    "<path d='M378 128L392 84' stroke-width='7'/><path d='M378 128L418 146' stroke-width='5'/>";
+  sChime();
+  setTimeout(() => {
+    state.catMoved = true;
+    $("cat-body").setAttribute("transform", "translate(150,-6)");
+    $("cat-zzz").textContent = "!";
+    if (!state.brassKey) {
+      state.brassKey = true; renderInventory(); sPick();
+      say("钟声一响，猫惊醒了，伸个懒腰挪到一边——它睡的垫子底下，压着一把黄铜钥匙！收好了。",
+          "The chime wakes the cat. It stretches and moves aside — and under its cushion lies a brass key! Pocketed.");
+    }
+  }, 900);
+  say("摇柄插进去，转了三圈。老钟咳嗽一声，开始走，钟声在候车室里荡开……",
+      "The crank fits. Three turns, a cough from the old clock, and chimes roll through the waiting room…");
+}
+function clickCat() {
+  if (state.catMoved) {
+    say("猫蹲在垫子边舔爪子，一脸「我什么都不知道」。", "The cat sits by its cushion, washing a paw, wearing its best “I know nothing” face.");
+  } else {
+    say("猫睡得正香，肚皮一起一伏。垫子底下好像压着什么硬硬的东西——可它不肯挪窝。",
+        "The cat sleeps soundly. Something hard seems to be under its cushion — but it refuses to budge.");
+  }
+  sClick();
+}
+
+/* ---------- the safe keypad ---------- */
+function clickSafe() {
+  if (state.safeOpen) {
+    say("保险箱开着，里面空了，只剩一张写着「月亮借你一用」的纸条。",
+        "The safe stands open and empty, save a note: “Borrowing the moon — back soon.”");
+    return sClick();
+  }
+  state.code = "";
+  openCard(
+    "<h2>" + t("保险箱 · 密码锁", "Safe · keypad lock") + "</h2>" +
+    "<p class='fine'>" + t("四位数字。提示就挂在墙上，也印在车票背面。",
+      "Four digits. The hint hangs on the wall — and is printed on your ticket.") + "</p>" +
+    "<div class='code-display' id='code-display'>····</div>" +
+    "<div class='keypad' id='keypad'>" +
+    [1,2,3,4,5,6,7,8,9].map((n) => "<button type='button' class='key' data-k='" + n + "'>" + n + "</button>").join("") +
+    "<button type='button' class='key' data-k='C'>" + t("清", "C") + "</button>" +
+    "<button type='button' class='key' data-k='0'>0</button>" +
+    "<button type='button' class='key' data-k='E'>↵</button></div>" +
+    "<div class='row'><button type='button' class='btn' onclick='closeCard()'>" + t("先不开了", "Not yet") + "</button></div>");
+  $("keypad").querySelectorAll("[data-k]").forEach((el) =>
+    el.addEventListener("click", () => pressKey(el.getAttribute("data-k"))));
+}
+function pressKey(k) {
+  const disp = $("code-display");
+  if (!disp) return;
+  if (k === "C") state.code = "";
+  else if (k === "E") return tryCode();
+  else if (state.code.length < 4) state.code += k;
+  sClick();
+  disp.textContent = (state.code + "····").slice(0, 4).split("").join("");
+  if (state.code.length === 4) setTimeout(tryCode, 180);
+}
+function tryCode() {
+  if (state.code === "2347") {
+    state.safeOpen = true; state.moonKey = true; state.code = "";
+    closeCard(); sLock(); renderInventory();
+    say("咔哒——保险箱开了。里面躺着一把月亮钥匙，钥匙柄是一弯小小的月亮。收好了。",
+        "Click — the safe opens. Inside lies the moon key, its bow a little crescent. Pocketed.");
+  } else {
+    sBad();
+    const card = $("card");
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    state.code = "";
+    const disp = $("code-display");
+    if (disp) disp.textContent = "····";
+    say("密码不对，保险箱轻轻哼了一声。想想末班车的时间。",
+        "Wrong code; the safe hums disapprovingly. Think of the last train's time.");
+  }
+}
+
+/* ---------- the door and its three locks ---------- */
+function lockCard(icon, done, titleZ, titleE, descZ, descE, btnZ, btnE, action) {
+  return "<div class='lock-card" + (done ? " done" : "") + "'><div class='icon'>" + icon + "</div>" +
+    "<div class='grow'><b>" + t(titleZ, titleE) + (done ? " ✓" : "") + "</b><span>" + t(descZ, descE) + "</span></div>" +
+    (done ? "" : "<button type='button' class='btn' data-action='" + action + "'>" + t(btnZ, btnE) + "</button>") +
+    "</div>";
+}
+function clickDoor() {
+  if (state.escaped) return;
+  openCard(
+    "<h2>" + t("月台之门 · 三道锁", "The platform door · three locks") + "</h2>" +
+    "<p class='fine'>" + t("门外隐约传来列车进站的声音。三道锁都开，门才会开。",
+      "Beyond the door, faintly, a train is arriving. All three locks must open.") + "</p>" +
+    "<div class='lock-list'>" +
+    lockCard("∞", state.chainOpen, "链锁", "Chain lock",
+      "粗铁链横在门上，挂锁是月亮形状的。", "A heavy chain; its padlock is crescent-shaped.",
+      "用月亮钥匙", "Use moon key", "chain") +
+    lockCard("✦", state.dialOpen, "星盘锁", "Star dial lock",
+      "三只星盘，要转到画里旅人亮起的顺序。", "Three star wheels, to be turned to the travellers' order.",
+      "转动星盘", "Turn the dial", "dial") +
+    lockCard("钥", state.keyOpen, "主锁", "Main lock",
+      "黄铜锁孔，刻着「月台」。", "A brass keyhole, engraved MOONPLATFORM.",
+      "用黄铜钥匙", "Use brass key", "key") +
+    "</div>" +
+    "<div class='row'><button type='button' class='btn' onclick='closeCard()'>" +
+    t("先看看别处", "Look elsewhere first") + "</button></div>");
+  $("card").querySelectorAll("[data-action]").forEach((el) =>
+    el.addEventListener("click", () => doorAction(el.getAttribute("data-action"))));
+}
+function doorAction(action) {
+  if (action === "chain") {
+    if (!state.moonKey) {
+      sBad();
+      return say("链锁的挂锁是月亮形状的——月亮钥匙在保险箱里，守则上写着呢。",
+        "The chain's padlock is crescent-shaped. The moon key is in the safe, says the rulebook.");
+    }
+    state.chainOpen = true;
+    $("door-chain").setAttribute("opacity", "0.18");
+    sLock(); renderHud(); clickDoor();
+    say("月亮钥匙一转，铁链哗啦一声滑到地上。还剩两道锁。",
+        "The moon key turns and the chain slithers to the floor. Two locks to go.");
+  } else if (action === "key") {
+    if (!state.brassKey) {
+      sBad();
+      return say("主锁要黄铜钥匙。站长说，他把钥匙放在全站最暖和的地方了。",
+        "The main lock wants the brass key. The stationmaster left it in the warmest spot in the station.");
+    }
+    state.keyOpen = true;
+    sLock(); renderHud(); checkEscape();
+    if (!state.escaped) {
+      clickDoor();
+      say("黄铜钥匙沉沉地转了半圈，主锁开了。", "The brass key turns with a deep, satisfying clunk. Main lock open.");
+    }
+  } else if (action === "dial") {
+    showDial();
+  }
+}
+function showDial() {
+  const wheels = state.dial.map((v, i) =>
+    "<button type='button' class='wheel' data-wheel='" + i + "'><span class='chev'>▲</span>" +
+    "<span class='sym'>" + SYMBOLS[v].glyph + "</span>" +
+    "<span class='name'>" + t(SYMBOLS[v].zh, SYMBOLS[v].en) + "</span></button>").join("");
+  openCard(
+    "<h2>" + t("星盘锁", "Star dial lock") + "</h2>" +
+    "<p class='fine'>" + t("点星盘转动它。三位旅人亮起的顺序，就是开锁的顺序。",
+      "Tap a wheel to turn it. The order the travellers light up is the order that opens.") + "</p>" +
+    "<div class='dial-row'>" + wheels + "</div>" +
+    "<div class='row'><button type='button' class='btn primary' id='dial-try'>" + t("试一试", "Try it") + "</button>" +
+    "<button type='button' class='btn' id='dial-back'>" + t("回到门边", "Back to the door") + "</button></div>");
+  $("card").querySelectorAll("[data-wheel]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const i = Number(el.getAttribute("data-wheel"));
+      state.dial[i] = (state.dial[i] + 1) % SYMBOLS.length;
+      sClick(); showDial();
+    }));
+  $("dial-back").addEventListener("click", clickDoor);
+  $("dial-try").addEventListener("click", () => {
+    if (state.dial[0] === 0 && state.dial[1] === 1 && state.dial[2] === 2) {
+      state.dialOpen = true;
+      sLock(); renderHud(); checkEscape();
+      if (!state.escaped) {
+        clickDoor();
+        say("鹿、鲸、鸢——星盘齐齐亮起，咔哒一声，星盘锁开了。",
+          "Deer, whale, kite — the wheels light up together and the dial lock clicks open.");
+      }
+    } else {
+      sBad();
+      const card = $("card");
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      say("星盘转了转，又黯淡下去。顺序不对——看看墙上的画，或者站长的信。",
+        "The wheels turn, then dim. Wrong order — check the painting, or the stationmaster's letter.");
+    }
+  });
+}
+function checkEscape() {
+  if (state.chainOpen && state.dialOpen && state.keyOpen && !state.escaped) {
+    state.escaped = true;
+    sChime();
+    const m = Math.floor(state.seconds / 60), s = state.seconds % 60;
+    openCard(
+      "<div class='ending-art'>☾</div>" +
+      "<h2 style='text-align:center'>" + t("门开了，末班车正进站", "The door opens — the last train is arriving") + "</h2>" +
+      "<p style='text-align:center'>" +
+      t("月光铺满月台，列车亮着暖黄的灯缓缓停稳。车长探出头：「23:47，准时。月亮钥匙记得还哦。」",
+        "Moonlight spills across the platform as the train glides in, windows warm. The conductor leans out: “23:47, right on time. Do return the moon key.”") +
+      "</p><p class='fine' style='text-align:center'>" +
+      t("用时 ", "Time ") + m + ":" + String(s).padStart(2, "0") +
+      t(" · 提示 ", " · hints ") + state.hints + "</p>" +
+      "<div class='row' style='justify-content:center'>" +
+      "<button type='button' class='btn primary' onclick='location.reload()'>" +
+      t("再玩一次", "Play again") + "</button></div>");
+    say("三道锁全开。你赶上了最后一班车。", "All three locks open. You caught the last train.");
+  }
+}
+
+/* ---------- hints: one gentle nudge per stage, in order ---------- */
+function nextHint() {
+  if (!state.coin && !state.ticket)
+    return ["先看看书架上的《月台站守则》，再去花盆边找找——土里有东西在反光。",
+            "Read the rulebook on the bookshelf, then check the plant pot — something glints in the soil."];
+  if (state.coin && !state.ticket)
+    return ["硬币有了。左边那台售票机，正等着它呢。", "You have the coin. The ticket machine on the left is waiting for it."];
+  if (!state.safeOpen)
+    return ["车票背面写了：保险箱只认末班车的时间。出发牌上圈着的，就是答案。",
+            "Your ticket says the safe trusts the last train's time. The circled time on the board is the answer."];
+  if (!state.drawerOpen)
+    return ["月亮钥匙能开书桌抽屉——星星和站长的信都在里面。",
+            "The moon key opens the desk drawer — the star and the letter are inside."];
+  if (!state.clockWound)
+    return ["星形摇柄是老钟的。把钟上好弦，看看会惊动谁。",
+            "The star crank belongs to the old clock. Wind it and see who it wakes."];
+  if (!state.brassKey)
+    return ["钟声会叫醒猫。猫挪开的地方，压着全站最暖和的秘密。",
+            "The chime wakes the cat. Where it was sleeping lies the station's warmest secret."];
+  if (!state.chainOpen || !state.dialOpen || !state.keyOpen)
+    return ["三把钥匙的线索都齐了：链锁认月亮，星盘按鹿、鲸、鸢，主锁认黄铜。点门，一道一道开。",
+            "You hold every clue: chain for the moon, dial for deer–whale–kite, main lock for brass. Tap the door and open them one by one."];
+  return ["门已经开了，末班车在等你。", "The door is open. The last train is waiting."];
+}
+function giveHint() {
+  state.hints += 1; renderHud(); sClick();
+  const h = nextHint();
+  say("提示：" + h[0], "Hint: " + h[1]);
+}
+
+/* ---------- hotspots over the one-room scene ---------- */
+const HOTSPOTS = [
+  { id:"window",  x:3.5,  y:9,    w:19,   h:50,  zh:"窗户",     en:"Window",        fn:showWindow },
+  { id:"clock",   x:26.5, y:5.5,  w:10.5, h:33,  zh:"老钟",     en:"Station clock", fn:clickClock },
+  { id:"board",   x:39,   y:7,    w:25.5, h:23,  zh:"出发牌",   en:"Departures",    fn:showBoard },
+  { id:"painting",x:66,   y:8.5,  w:12.5, h:24,  zh:"星图画",   en:"Painting",      fn:showPainting },
+  { id:"door",    x:80,   y:7,    w:17,   h:78,  zh:"月台之门", en:"Platform door", fn:clickDoor },
+  { id:"shelf",   x:3,    y:60,   w:17.5, h:31,  zh:"书架",     en:"Bookshelf",     fn:showShelf },
+  { id:"machine", x:21.5, y:49,   w:9,    h:42,  zh:"售票机",   en:"Ticket machine",fn:clickMachine },
+  { id:"lamp",    x:34,   y:55,   w:7.5,  h:19,  zh:"台灯",     en:"Lamp",          fn:toggleLamp },
+  { id:"note",    x:46.5, y:60,   w:9.5,  h:15,  zh:"便签",     en:"Note",          fn:showNote },
+  { id:"drawer",  x:34.5, y:74,   w:20,   h:17,  zh:"书桌抽屉", en:"Desk drawer",   fn:clickDrawer },
+  { id:"plant",   x:56.5, y:58,   w:13.5, h:34,  zh:"绿植花盆", en:"Plant pot",     fn:clickPlant },
+  { id:"safe",    x:70.5, y:62,   w:9.5,  h:30,  zh:"保险箱",   en:"Safe",          fn:clickSafe },
+  { id:"cat",     x:43,   y:82,   w:16,   h:16,  zh:"睡觉的猫", en:"Sleeping cat",  fn:clickCat },
+];
+function buildHotspots() {
+  const wrap = $("hotspots");
+  for (const h of HOTSPOTS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hotspot";
+    b.style.left = h.x + "%"; b.style.top = h.y + "%";
+    b.style.width = h.w + "%"; b.style.height = h.h + "%";
+    b.setAttribute("aria-label", t(h.zh, h.en));
+    b.innerHTML = "<span class='tag'>" + t(h.zh, h.en) + "</span>";
+    b.addEventListener("click", () => { state.started = true; h.fn(); });
+    wrap.appendChild(b);
+  }
+  const sparks = [[61.3, 81.5], [75.5, 68], [88, 66], [12, 66], [24.5, 66]];
+  sparks.forEach(([x, y], i) => {
+    const s = document.createElement("span");
+    s.className = "sparkle";
+    s.style.left = x + "%"; s.style.top = y + "%";
+    s.style.animationDelay = (i * 0.55) + "s";
+    wrap.appendChild(s);
+  });
+}
+
+/* ---------- chrome: labels, buttons, shot presets for screenshots ---------- */
+function applyLabels() {
+  $("game-title").textContent = t("月台钟楼", "Moonplatform");
+  $("game-subtitle").textContent = t("最后一班车 · 密室逃脱", "The Last Departure · an escape room");
+  $("locks-label").textContent = t("门锁", "Door locks");
+  $("time-label").textContent = t("用时", "Time");
+  $("hints-label").textContent = t("提示", "Hints");
+  $("hint-btn").textContent = t("给我提示", "Hint");
+  $("restart-btn").textContent = t("重新开始", "Restart");
+  $("footer-note").textContent = t("点一点房间里的东西来探索，横屏看房间更大。线索都在明面上——差不多都在。",
+    "Click around the room to explore. Every clue is in plain sight — almost.");
+  $("board-title").textContent = t("出发", "DEPARTURES");
+  $("board-1").textContent = t("雾港", "Fog Harbour");
+  $("board-2").textContent = t("星野", "Starfield");
+  $("board-3").textContent = t("月台", "Moonplatform");
+  $("painting-caption").textContent = t("三位旅人", "Three travellers");
+  $("machine-label").textContent = t("售票", "TICKETS");
+  $("safe-label").textContent = t("保险箱", "SAFE");
+  updateSoundBtn();
+}
+function updateSoundBtn() {
+  $("sound-btn").textContent = state.sound ? t("声音开", "Sound on") : t("声音关", "Sound off");
+}
+function toggleSound() { state.sound = !state.sound; updateSoundBtn(); if (state.sound) sClick(); }
+$("hint-btn").addEventListener("click", () => { state.started = true; giveHint(); });
+$("sound-btn").addEventListener("click", toggleSound);
+$("restart-btn").addEventListener("click", () => location.reload());
+
+function preset(shot) {
+  if (!shot) return;
+  state.started = true; state.seconds = 754; state.hints = 1;
+  if (shot === "room") {
+    state.ticket = true; state.safeOpen = true; state.moonKey = true;
+    $("machine-ticket").setAttribute("opacity", "1");
+    $("coin-glint").setAttribute("opacity", "0");
+    say("保险箱开了，月亮钥匙到手。抽屉和门上的链锁，都在等它。",
+        "The safe is open and the moon key is yours. The drawer and the door chain are both waiting for it.");
+  } else if (shot === "keypad") {
+    state.ticket = true;
+    $("machine-ticket").setAttribute("opacity", "1");
+    $("coin-glint").setAttribute("opacity", "0");
+    say("保险箱只认末班车的时间。", "The safe only trusts the last train's time.");
+    clickSafe();
+    state.code = "23";
+    $("code-display").textContent = "23··";
+  } else if (shot === "door") {
+    state.ticket = true; state.safeOpen = true; state.moonKey = true;
+    state.drawerOpen = true; state.crank = true; state.letter = true;
+    state.clockWound = true; state.brassKey = true; state.chainOpen = true;
+    state.dial = [0, 1, 2];
+    $("door-chain").setAttribute("opacity", "0.18");
+    $("coin-glint").setAttribute("opacity", "0");
+    say("链锁已开。星盘转到鹿、鲸、鸢，黄铜钥匙开主锁——末班车就在门外。",
+        "Chain open. Dial to deer, whale, kite; brass key for the main lock — the last train waits beyond.");
+    clickDoor();
+  } else if (shot === "end") {
+    state.ticket = true; state.moonKey = true; state.crank = true;
+    state.letter = true; state.brassKey = true;
+    state.chainOpen = true; state.dialOpen = true; state.keyOpen = true;
+    state.seconds = 612;
+    checkEscape();
+  }
+  renderInventory(); renderHud();
+}
+
+buildHotspots();
+applyLabels();
+renderInventory();
+renderHud();
+say("你醒在月台站的候车室里，门锁了三道，末班车 23:47 开。点一点房间里的东西，先看看书架和桌上的便签吧。",
+    "You wake in the Moonplatform waiting room. The door has three locks and the last train leaves at 23:47. Click around — start with the bookshelf and the note on the desk.");
+preset(params.get("shot"));
+</script>
+</body>
+</html>
